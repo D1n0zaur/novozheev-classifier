@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Классификация изображений</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: #f4f5f7;
+            color: #1a1a1a;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+        }
+
+        .container {
+            background: #ffffff;
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            width: 100%;
+            max-width: 420px;
+            text-align: center;
+        }
+
+        h1 {
+            font-size: 22px;
+            font-weight: 600;
+            margin: 0 0 8px 0;
+        }
+
+        p {
+            font-size: 14px;
+            color: #666;
+            margin: 0 0 24px 0;
+        }
+
+        .upload-area {
+            border: 2px dashed #d1d5db;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+            transition: border-color 0.2s;
+        }
+
+        .upload-area:hover {
+            border-color: #9ca3af;
+        }
+
+        input[type="file"] {
+            display: none;
+        }
+
+        .file-label {
+            display: inline-block;
+            padding: 10px 20px;
+            background-color: #f3f4f6;
+            color: #374151;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: background-color 0.2s;
+        }
+
+        .file-label:hover {
+            background-color: #e5e7eb;
+        }
+
+        .preview {
+            max-width: 100%;
+            max-height: 200px;
+            margin-top: 16px;
+            border-radius: 6px;
+            display: none;
+            object-fit: contain;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            background-color: #2563eb;
+            color: #ffffff;
+            border: none;
+            border-radius: 6px;
+            font-size: 15px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        button:hover {
+            background-color: #1d4ed8;
+        }
+
+        button:disabled {
+            background-color: #93c5fd;
+            cursor: not-allowed;
+        }
+
+        .result {
+            margin-top: 24px;
+            padding: 16px;
+            background-color: #f8fafc;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: 500;
+            display: none;
+            border: 1px solid #e2e8f0;
+        }
+
+        .error {
+            color: #dc2626;
+            border-color: #fecaca;
+            background-color: #fef2f2;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>Классификация изображений</h1>
+        <p>Загрузите фотографию клавиатуры или монитора</p>
+
+        <div class="upload-area">
+            <label for="fileInput" class="file-label">Выбрать файл</label>
+            <input type="file" id="fileInput" accept="image/*">
+            <br>
+            <img id="preview" class="preview" alt="Предпросмотр">
+        </div>
+
+        <button id="predictBtn" disabled>Классифицировать</button>
+
+        <div id="result" class="result"></div>
+    </div>
+
+    <script>
+        const fileInput = document.getElementById('fileInput');
+        const preview = document.getElementById('preview');
+        const predictBtn = document.getElementById('predictBtn');
+        const resultDiv = document.getElementById('result');
+
+        let selectedFile = null;
+
+        fileInput.addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (file) {
+                selectedFile = file;
+                preview.src = URL.createObjectURL(file);
+                preview.style.display = 'block';
+                predictBtn.disabled = false;
+                resultDiv.style.display = 'none';
+                resultDiv.className = 'result';
+            }
+        });
+
+        predictBtn.addEventListener('click', async () => {
+            if (!selectedFile) return;
+
+            predictBtn.disabled = true;
+            predictBtn.textContent = 'Обработка...';
+            resultDiv.style.display = 'none';
+
+            try {
+                const response = await fetch('/predict', {
+                    method: 'POST',
+                    body: await selectedFile.arrayBuffer()
+                });
+
+                if (!response.ok) {
+                    throw new Error('Ошибка при отправке запроса');
+                }
+
+                const data = await response.json();
+                resultDiv.textContent = `Результат: ${data.label}`;
+                resultDiv.style.display = 'block';
+            } catch (error) {
+                resultDiv.textContent = 'Произошла ошибка. Попробуйте другой файл.';
+                resultDiv.className = 'result error';
+                resultDiv.style.display = 'block';
+            } finally {
+                predictBtn.disabled = false;
+                predictBtn.textContent = 'Классифицировать';
+            }
+        });
+    </script>
+
+</body>
+</html>

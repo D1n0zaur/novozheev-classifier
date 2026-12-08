@@ -1,0 +1,45 @@
+# --- Python ---
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+dist/
+*.egg-info/
+*.egg
+
+# --- Виртуальные окружения ---
+venv/
+env/
+ENV/
+.venv
+
+# --- IDE и редакторы кода ---
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+.project
+.classpath
+.settings/
+
+# --- Системные файлы ---
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# --- Артефакты обучения и модели ---
+# Если препод требует закоммитить датасет или модель, удали соответствующие строки.
+# Но помни: GitHub не пропустит файлы тяжелее 100 МБ.
+dataset/
+*.keras
+*.onnx
+*.tflite
+saved_model/
+classes.json
+
+# --- Логи и переменные окружения ---
+*.log
+.env
